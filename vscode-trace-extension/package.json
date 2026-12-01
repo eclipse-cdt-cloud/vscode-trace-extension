@@ -331,7 +331,7 @@
         "chart.js": "^2.8.0",
         "jsonc-parser": "^3.3.1",
         "lodash": "^4.17.15",
-        "terser": "4.8.1",
+        "terser": "4.8.2",
         "traceviewer-base": "0.11.0",
         "traceviewer-react-components": "0.11.0",
         "vscode-messenger": "^0.5.0",
