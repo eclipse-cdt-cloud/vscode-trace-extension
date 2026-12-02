@@ -1,7 +1,7 @@
 {
     "private": true,
     "scripts": {
-        "prepare": "tsc -b && yarn tsref && lerna run prepare",
+        "prepare": "tsc -b && npm run tsref && lerna run bundle --concurrency 1",
         "tsref": "node scripts/typescript-references.js",
         "watch": "concurrently -k -n TSC,WEBPACK -c yellow,blue \"tsc -b -w\" \"lerna run watch --parallel\"",
         "clean": "lerna run clean",
@@ -24,16 +24,18 @@
     },
     "devDependencies": {
         "@eclipse-dash/nodejs-wrapper": "^0.0.1",
+        "ajv": "^8.17.1",
         "concurrently": "^9.1.2",
-        "copy-webpack-plugin": "^12.0.0",
+        "copy-webpack-plugin": "^14.0.0",
         "eslint": "^8.43.0",
         "eslint-config-prettier": "^9.0.0",
         "eslint-plugin-import": "^2.21.2",
         "eslint-plugin-no-null": "^1.0.2",
         "eslint-plugin-react": "^7.20.0",
-        "lerna": "^8.0.0",
-        "ovsx": "0.9.1",
+        "lerna": "^10.1.3",
+        "ovsx": "0.9.5",
         "prettier": "^3.0.2",
+        "typescript": "5.7.3",
         "webpack": "^5.20.2",
         "webpack-cli": "^4.5.0"
     },
@@ -43,9 +45,34 @@
         "vscode-trace-extension",
         "local-libs/traceviewer-libs/*"
     ],
-    "resolutions": {
-        "@vscode/vsce": "2.25.0",
+    "overrides": {
+        "@vscode/vsce": {
+            "minimatch": "^11.0.10"
+        },
         "@types/react": "18.3.8",
-        "pixi.js-legacy": "^7.3.2"
+        "pixi.js-legacy": "^7.3.2",
+        "typescript": "5.7.3",
+        "undici": "6.29.1",
+        "eslint": {
+            "ajv": "6.14.0"
+        },
+        "tar": "^8.0.5",
+        "ovsx": {
+            "glob": "^14.0.7",
+            "@vscode/vsce": {
+                "minimatch": "^11.0.10",
+                "glob": "^14.0.7"
+            }
+        },
+        "@npmcli/arborist": {
+            "minimatch": "^11.0.10"
+        },
+        "npm-packlist": {
+            "glob": "^14.0.7",
+            "minimatch": "^11.0.10"
+        },
+        "@typescript-eslint/typescript-estree": {
+            "minimatch": "^11.0.10"
+        }
     }
 }

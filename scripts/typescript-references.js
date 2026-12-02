@@ -31,20 +31,32 @@ main().catch(error => {
 
 async function main() {
     const projectCwd = path.resolve(__dirname, '..')
-    const workspaces = JSON.parse(cp.execSync('yarn -s workspaces info').toString())
-    workspaces['monorepo'] = {
-        location: ensurePosixLike(path.relative(process.cwd(), projectCwd)),
-        workspaceDependencies: Object.keys(workspaces),
-    }
-    await Promise.all(Object.entries(workspaces).map(async ([name, workspace]) => {
-        const tsconfigPath = path.join(projectCwd, workspace.location, 'tsconfig.json')
-        if (await fs.promises.stat(tsconfigPath).then(stat => false, error => true)) {
-            delete workspaces[name] // remove workspaces that aren't TypeScript projects
+    // `npm query .workspace` lists every workspace package; each entry has its
+    // `name`, on-disk `realpath` and the parsed dependency fields of its package.json.
+    /** @type {NpmWorkspace[]} */
+    const queried = JSON.parse(
+        cp.execSync('npm query .workspace', { cwd: projectCwd }).toString()
+    )
+    const workspaces = queried.filter(pkg => pkg.name)
+    /** @type {Set<string>} */
+    const workspaceNames = new Set(workspaces.map(pkg => pkg.name))
+    // The monorepo root references every workspace.
+    workspaces.push({
+        name: 'monorepo',
+        realpath: projectCwd,
+        dependencies: Object.fromEntries([...workspaceNames].map(name => [name, '*'])),
+    })
+    /** @type {Map<string, string>} workspace name -> absolute location */
+    const locations = new Map(workspaces.map(pkg => [pkg.name, pkg.realpath]))
+
+    await Promise.all(workspaces.map(async pkg => {
+        const tsconfigPath = path.join(pkg.realpath, 'tsconfig.json')
+        let tsconfigText
+        try {
+            tsconfigText = await fs.promises.readFile(tsconfigPath, 'utf8')
+        } catch {
+            return // not a TypeScript project
         }
-    }))
-    await Promise.all(Object.values(workspaces).map(async workspace => {
-        const tsconfigPath = path.join(projectCwd, workspace.location, 'tsconfig.json')
-        const tsconfigText = await fs.promises.readFile(tsconfigPath, 'utf8')
         /** @type {jsonc.ParseError[]} */
         const errors = []
         const tsconfig = jsonc.parseTree(tsconfigText, errors, parseOptions)
@@ -54,11 +66,17 @@ async function main() {
                 .join('\n')
             }`)
         }
-        const expected = workspace.workspaceDependencies
+        const allDeps = {
+            ...pkg.dependencies,
+            ...pkg.devDependencies,
+            ...pkg.peerDependencies,
+            ...pkg.optionalDependencies,
+        }
+        const expected = Object.keys(allDeps)
+            .filter(dep => workspaceNames.has(dep) && locations.has(dep))
             .sort()
-            .filter(dep => dep in workspaces)
             .map(dep => ({
-                path: ensurePosixLike(path.relative(path.resolve(projectCwd, workspace.location), workspaces[dep].location))
+                path: ensurePosixLike(path.relative(pkg.realpath, locations.get(dep)))
             }))
         const references = jsonc.findNodeAtLocation(tsconfig, ['references'])
         if (!references || JSON.stringify(expected) !== JSON.stringify(jsonc.getNodeValue(references))) {
@@ -68,6 +86,16 @@ async function main() {
         }
     }))
 }
+
+/**
+ * @typedef {object} NpmWorkspace Subset of an `npm query` result entry.
+ * @property {string} name
+ * @property {string} realpath absolute path of the workspace
+ * @property {Record<string, string>} [dependencies]
+ * @property {Record<string, string>} [devDependencies]
+ * @property {Record<string, string>} [peerDependencies]
+ * @property {Record<string, string>} [optionalDependencies]
+ */
 
 /**
  * @param {string} what
