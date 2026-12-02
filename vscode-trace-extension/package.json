@@ -28,10 +28,6 @@
         "onStartupFinished"
     ],
     "main": "lib/extension",
-    "files": [
-        "lib",
-        "pack"
-    ],
     "contributes": {
         "commands": [
             {
@@ -325,13 +321,13 @@
         "@fortawesome/free-solid-svg-icons": "^5.8.1",
         "@fortawesome/react-fontawesome": "^0.1.4",
         "@vscode/codicons": "^0.0.33",
-        "@vscode/vsce": "2.25.0",
+        "@vscode/vsce": "^4.1.1",
         "ag-grid-react": "^28.2.0",
         "ajv": "^8.17.1",
         "chart.js": "^2.8.0",
         "jsonc-parser": "^3.3.1",
         "lodash": "^4.17.15",
-        "terser": "4.8.1",
+        "terser": "4.8.2",
         "traceviewer-base": "0.11.0",
         "traceviewer-react-components": "0.11.0",
         "vscode-messenger": "^0.5.0",
@@ -342,14 +338,14 @@
         "@types/jest": "^23.3.13",
         "@types/node": "^10.1.2",
         "@types/vscode": "^1.52.0",
-        "@typescript-eslint/eslint-plugin": "^6.0.0",
-        "@typescript-eslint/parser": "^6.0.0",
+        "@typescript-eslint/eslint-plugin": "^7.18.0",
+        "@typescript-eslint/parser": "^7.18.0",
         "css-loader": "^5.0.1",
         "eslint": "^8.43.0",
         "eslint-plugin-import": "^2.21.2",
         "eslint-plugin-no-null": "^1.0.2",
         "eslint-plugin-react": "^7.20.0",
-        "rimraf": "^2.6.3",
+        "rimraf": "^6.1.4",
         "source-map-loader": "^2.0.0",
         "style-loader": "^2.0.0",
         "svg-url-loader": "^7.1.1",

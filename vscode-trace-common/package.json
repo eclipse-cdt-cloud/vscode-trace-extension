@@ -16,13 +16,13 @@
     "devDependencies": {
         "@types/jest": "^23.3.13",
         "@types/node": "^10.1.2",
-        "@typescript-eslint/eslint-plugin": "^6.0.0",
-        "@typescript-eslint/parser": "^6.0.0",
+        "@typescript-eslint/eslint-plugin": "^7.18.0",
+        "@typescript-eslint/parser": "^7.18.0",
         "eslint": "^8.43.0",
         "eslint-plugin-import": "^2.21.2",
         "eslint-plugin-no-null": "^1.0.2",
         "eslint-plugin-react": "^7.20.0",
-        "rimraf": "^3.0.2",
+        "rimraf": "^6.1.4",
         "typescript": "^5.7.3"
     },
     "scripts": {
